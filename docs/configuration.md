@@ -9,7 +9,7 @@ The tool reads its settings from environment variables, and from a `.env` file i
 | `JAMF_PRO_USERNAME` | One of the two auth options | none | Username for token authentication. Needs the password too |
 | `JAMF_PRO_PASSWORD` | One of the two auth options | none | Password for the username above |
 | `JAMF_DYNAMIC_GROUP_ID` | No | empty | Group used in group mode when you do not pass `--group-id` |
-| `LOG_LEVEL` | No | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
+| `LOG_LEVEL` | No | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`, in any case; anything else stops the start with an error |
 | `LOG_FILE` | No | `jamf_wakeup.log` | Log file path, appended to on every run |
 | `API_TIMEOUT` | No | `30` | Seconds to wait for each API request |
 

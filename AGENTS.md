@@ -6,7 +6,7 @@ Jamf WakeUp Call is a small Python CLI that asks Jamf Pro to redeploy the manage
 
 ```bash
 make venv     # .venv with runtime and test dependencies
-make check    # pytest, diagram freshness, icon freshness (what CI runs)
+make check    # ruff (E9,F), pytest, diagram freshness, icon freshness (what CI runs)
 make diagram  # redraw docs/assets/*.svg after editing tools/gen_diagram.py
 python3 -m src.main --group-id 42 --dry-run   # run the CLI from the repo root
 ```

@@ -47,6 +47,30 @@ def computer_field(computer: Dict, key: str, default=None):
     return default if value is None else value
 
 
+def dedupe_serials(serials: List[str]) -> List[str]:
+    """Drop repeated serials (case-insensitive), keeping first-seen order"""
+    seen = set()
+    unique = []
+    for serial in serials:
+        key = serial.casefold()
+        if key not in seen:
+            seen.add(key)
+            unique.append(serial)
+    return unique
+
+
+def computer_ids_from(computers: List[Dict]) -> List[str]:
+    """IDs of computers that have one; records without an ID are logged and skipped"""
+    ids = []
+    for comp in computers:
+        cid = computer_field(comp, 'id')
+        if cid is None:
+            logger.warning(f"Skipping a computer record with no ID: {computer_field(comp, 'name', 'unknown')}")
+            continue
+        ids.append(str(cid))
+    return ids
+
+
 def format_computer_display(computer_data: Dict, client: JamfProClient) -> str:
     """
     Format computer data for display in dry-run
@@ -159,7 +183,12 @@ def wake_up_single_computer(
                 return 0
             
             # Extract computer ID and send command
-            computer_id = str(computer.get('general', {}).get('id'))
+            computer_id = computer_field(computer, 'id')
+            if computer_id is None:
+                logger.error(f"Computer record for {serial_number} has no ID; nothing sent")
+                print(f"✗ Computer record for {serial_number} has no ID; nothing sent")
+                return 1
+            computer_id = str(computer_id)
             
             try:
                 result = client.redeploy_management_framework(computer_id)
@@ -216,7 +245,9 @@ def wake_up_from_file(
         logger.info(f"Reading serial numbers from: {file_path}")
         try:
             with open(file_path, 'r') as f:
-                serials = [line.strip() for line in f if line.strip() and not line.startswith('#')]
+                raw_serials = [line.strip() for line in f if line.strip() and not line.startswith('#')]
+            # One wake-up per Mac: drop repeats, case-insensitively, keeping order
+            serials = dedupe_serials(raw_serials)
         except FileNotFoundError:
             logger.error(f"File not found: {file_path}")
             print(f"✗ Error: File not found: {file_path}\n")
@@ -285,7 +316,7 @@ def wake_up_from_file(
                 return 0
             
             # Extract computer IDs for sending
-            computer_ids = [str(comp.get('general', {}).get('id')) for comp in computers]
+            computer_ids = computer_ids_from(computers)
             
             # Send redeploy commands
             results = client.redeploy_batch(computer_ids)
@@ -391,7 +422,7 @@ def wake_up_dynamic_group(
                 return 0
             
             # Extract computer IDs for sending
-            computer_ids = [str(comp.get('general', {}).get('id')) for comp in computers]
+            computer_ids = computer_ids_from(computers)
             
             # Send redeploy commands
             results = client.redeploy_batch(computer_ids, stop_on_error)
