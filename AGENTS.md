@@ -1,6 +1,6 @@
 # Agent instructions
 
-Jamf WakeUp Call is a small Python CLI that asks Jamf Pro to redeploy the management framework on Macs chosen by dynamic group, serial number or serial file. The repo is superseded by [Jamf-Snipe-IT-Suite](https://github.com/CaputoDavide93/Jamf-Snipe-IT-Suite) and receives fixes only.
+Jamf WakeUp Call is a small Python CLI that asks Jamf Pro to redeploy the management framework on Macs chosen by dynamic group, serial number or serial file. It is the standalone, lightweight tool; the larger [Jamf-Snipe-IT-Suite](https://github.com/CaputoDavide93/Jamf-Snipe-IT-Suite) has its own `wakeup` module for people who already run that suite.
 
 ## Commands
 

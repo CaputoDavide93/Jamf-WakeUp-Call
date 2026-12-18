@@ -96,6 +96,14 @@ def format_computer_display(computer_data: Dict, client: JamfProClient) -> str:
     return f"[{comp_id:>4}] {comp_name:<30} | User: {user_display}{position_display}"
 
 
+def print_dry_run(computers: List[Dict], client: JamfProClient) -> None:
+    """Print the targets of a dry run to stdout (not only the log) and say nothing was sent"""
+    print(f"\nDRY RUN: no commands will be sent. {len(computers)} computer(s) would get a wake-up:")
+    for i, comp in enumerate(computers, 1):
+        print(f"  [{i}/{len(computers)}] {format_computer_display(comp, client)}")
+    print()
+
+
 def prompt_confirmation(computers: List[Dict], client: JamfProClient) -> bool:
     """
     Show user confirmation prompt with computer details
@@ -170,17 +178,15 @@ def wake_up_single_computer(
             
             logger.info("Found computer to process")
             
+            # A dry run sends nothing, so there is nothing to confirm
+            if dry_run:
+                print_dry_run(computers, client)
+                return 0
+            
             # Show summary with confirmation
             if not skip_confirmation:
                 if not prompt_confirmation(computers, client):
                     return 0
-            
-            # In dry-run mode, don't send commands
-            if dry_run:
-                logger.info("DRY RUN MODE - Showing what would be done (no commands sent)")
-                display = format_computer_display(computer, client)
-                logger.info(f"  [1/1] Would send wake-up to: {display}")
-                return 0
             
             # Extract computer ID and send command
             computer_id = computer_field(computer, 'id')
@@ -302,18 +308,15 @@ def wake_up_from_file(
             
             logger.info(f"Successfully found {len(computers)}/{len(serials)} computers")
             
+            # A dry run sends nothing, so there is nothing to confirm
+            if dry_run:
+                print_dry_run(computers, client)
+                return 0
+            
             # Show summary with confirmation
             if not skip_confirmation:
                 if not prompt_confirmation(computers, client):
                     return 0
-            
-            # In dry-run mode, don't send commands
-            if dry_run:
-                logger.info("DRY RUN MODE - Showing what would be done (no commands sent)")
-                for i, comp in enumerate(computers, 1):
-                    display = format_computer_display(comp, client)
-                    logger.info(f"  [{i}/{len(computers)}] Would send wake-up to: {display}")
-                return 0
             
             # Extract computer IDs for sending
             computer_ids = computer_ids_from(computers)
@@ -408,18 +411,15 @@ def wake_up_dynamic_group(
             
             logger.info(f"Found {len(computers)} computers to process")
             
-            # Show dry-run with confirmation
+            # A dry run sends nothing, so there is nothing to confirm
+            if dry_run:
+                print_dry_run(computers, client)
+                return 0
+            
+            # Show summary with confirmation
             if not skip_confirmation:
                 if not prompt_confirmation(computers, client):
                     return 0
-            
-            # In dry-run mode, don't send commands
-            if dry_run:
-                logger.info("DRY RUN MODE - Showing what would be done (no commands sent)")
-                for i, comp in enumerate(computers, 1):
-                    display = format_computer_display(comp, client)
-                    logger.info(f"  [{i}/{len(computers)}] Would send wake-up to: {display}")
-                return 0
             
             # Extract computer IDs for sending
             computer_ids = computer_ids_from(computers)

@@ -313,7 +313,7 @@ def wake_sequence(scheme):
              icon="laptop", tone="soft"),
         k.edge([(xs[0] + W + 8, m2), (xs[1] - 8, m2)], label="yes"),
         k.edge([(xs[1] + W + 8, m2), (xs[2] - 8, m2)], label="APNs"),
-        k.footer("Superseded by the wakeup module in Jamf-Snipe-IT-Suite. Reads are retried "
+        k.footer("Standalone, no service to run. Reads are retried "
                  "on 429 and 5xx; a redeploy is sent once, never retried."),
     )
     return k.render()

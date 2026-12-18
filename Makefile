@@ -1,7 +1,7 @@
 # One entry point for the checks CI runs. `make check` before every push.
 PYTHON := .venv/bin/python
 
-.PHONY: venv test lint diagram check screenshots social-preview
+.PHONY: venv test lint diagram check demo screenshots social-preview
 
 venv: ## Project environment: runtime and test dependencies
 	python3 -m venv .venv
@@ -19,6 +19,11 @@ lint: ## Correctness lint (syntax errors, undefined names, unused imports)
 check: lint test ## Everything CI checks
 	python3 tools/gen_diagram.py --check
 	sh tools/brand/check-icon.sh
+
+demo: venv ## Dry run against the local mock of Jamf Pro: no real server, nothing sent
+	$(PYTHON) tools/screenshots/mock_jamf.py > /dev/null & pid=$$!; sleep 1; \
+	JAMF_PRO_URL=http://127.0.0.1:8099 JAMF_PRO_API_TOKEN=demo-token LOG_FILE=/dev/null LOG_LEVEL=WARNING \
+		$(PYTHON) -m src.main --group-id 42 --dry-run; rc=$$?; kill $$pid; exit $$rc
 
 screenshots: venv ## Retake docs/assets/screenshots/ against the demo mock (not CI)
 	test -x .venv-screenshots/bin/python || ( \
