@@ -193,7 +193,7 @@ Jamf-WakeUp-Call/
 
 ```bash
 make venv     # creates .venv with the dev requirements
-make check    # pytest, the diagram check and the icon check
+make check    # lint, pytest, the diagram check and the icon check
 ```
 
 Regenerate the lockfile after changing `requirements.txt`:

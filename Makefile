@@ -1,7 +1,7 @@
 # One entry point for the checks CI runs. `make check` before every push.
 PYTHON := .venv/bin/python
 
-.PHONY: venv test diagram check screenshots social-preview
+.PHONY: venv test lint diagram check screenshots social-preview
 
 venv: ## Project environment: runtime and test dependencies
 	python3 -m venv .venv
@@ -13,7 +13,10 @@ test: ## The pytest suite
 diagram: ## Redraw docs/assets/*.svg
 	python3 tools/gen_diagram.py
 
-check: test ## Everything CI checks
+lint: ## Correctness lint (syntax errors, undefined names, unused imports)
+	$(PYTHON) -m ruff check --isolated --select E9,F src tests
+
+check: lint test ## Everything CI checks
 	python3 tools/gen_diagram.py --check
 	sh tools/brand/check-icon.sh
 

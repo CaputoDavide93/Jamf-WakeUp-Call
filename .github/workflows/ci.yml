@@ -20,7 +20,11 @@ jobs:
       - name: Diagrams up to date
         run: python3 tools/gen_diagram.py --check
       - name: Install dependencies
-        run: pip install -r requirements-dev.txt pillow
+        run: |
+          pip install --require-hashes -r requirements.lock.txt
+          pip install -r requirements-dev.txt pillow
+      - name: Lint
+        run: ruff check --isolated --select E9,F src tests
       - name: Icon up to date
         run: sh tools/brand/check-icon.sh
       - name: Test
