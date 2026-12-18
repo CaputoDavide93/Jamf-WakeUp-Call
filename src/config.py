@@ -34,7 +34,12 @@ JAMF_PRO_PASSWORD = _real_value('JAMF_PRO_PASSWORD')
 JAMF_DYNAMIC_GROUP_ID = os.getenv('JAMF_DYNAMIC_GROUP_ID', '')  # Optional - can target individual computers
 
 # Logging
-LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')
+_VALID_LOG_LEVELS = ('CRITICAL', 'ERROR', 'WARNING', 'INFO', 'DEBUG')
+LOG_LEVEL = (os.getenv('LOG_LEVEL', '').strip() or 'INFO').upper()
+if LOG_LEVEL not in _VALID_LOG_LEVELS:
+    raise ValueError(
+        f"LOG_LEVEL must be one of {', '.join(_VALID_LOG_LEVELS)} (any case), got {LOG_LEVEL!r}"
+    )
 LOG_FILE = os.getenv('LOG_FILE', 'jamf_wakeup.log')
 
 # Timeout settings (in seconds)
