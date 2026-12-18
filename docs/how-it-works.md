@@ -35,7 +35,7 @@ For each computer the tool sends `POST /api/v1/jamf-management-framework/redeplo
 
 - Reads (the `GET` calls) retry up to 3 times with exponential backoff on `429`, `500`, `502`, `503` and `504`. The retry rules are mounted for HTTPS URLs only.
 - The redeploy `POST` is never retried. A failure is reported and the run moves on, so one flaky response cannot queue the same command twice.
-- A confirmation prompt follows the target list in every mode, unless `--skip-confirmation` is set. `--dry-run` stops after that point and sends nothing.
+- A real run shows the target list and asks for confirmation, unless `--skip-confirmation` is set. `--dry-run` prints the list and stops before the prompt; it sends nothing.
 
 ## What a result means
 

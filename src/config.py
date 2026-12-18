@@ -43,4 +43,9 @@ if LOG_LEVEL not in _VALID_LOG_LEVELS:
 LOG_FILE = os.getenv('LOG_FILE', 'jamf_wakeup.log')
 
 # Timeout settings (in seconds)
-API_TIMEOUT = int(os.getenv('API_TIMEOUT', '30'))
+try:
+    API_TIMEOUT = int(os.getenv('API_TIMEOUT', '').strip() or '30')
+except ValueError:
+    raise ValueError(f"API_TIMEOUT must be a whole number of seconds, got {os.getenv('API_TIMEOUT')!r}") from None
+if API_TIMEOUT <= 0:
+    raise ValueError(f"API_TIMEOUT must be greater than 0, got {API_TIMEOUT}")

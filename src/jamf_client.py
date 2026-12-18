@@ -203,7 +203,7 @@ class JamfProClient:
         
         try:
             # Use JSS Resource API endpoint (works with token auth)
-            response = self._make_request('GET', f'/JSSResource/computergroups/id/{group_id}')
+            response = self._make_request('GET', f'/JSSResource/computergroups/id/{quote(str(group_id).strip(), safe="")}')
             data = response.json()
             
             # Extract computers from the group
@@ -238,7 +238,7 @@ class JamfProClient:
         """
         try:
             # Use JSS Resource API to get full computer details
-            response = self._make_request('GET', f'/JSSResource/computers/id/{computer_id}')
+            response = self._make_request('GET', f'/JSSResource/computers/id/{quote(str(computer_id), safe="")}')
             data = response.json()
             # Extract the computer object from the response
             return data.get('computer', {})
@@ -299,6 +299,8 @@ class JamfProClient:
         if computer_id is None or str(computer_id).strip() in ('', 'None'):
             raise ValueError("Refusing to redeploy: computer ID is missing")
         computer_id = str(computer_id).strip()
+        if not computer_id.isdigit():
+            raise ValueError(f"Refusing to redeploy: computer ID {computer_id!r} is not a number")
         logger.info(f"Sending redeploy command to computer ID: {computer_id}")
         
         try:

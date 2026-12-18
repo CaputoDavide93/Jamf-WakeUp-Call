@@ -11,7 +11,7 @@ The tool reads its settings from environment variables, and from a `.env` file i
 | `JAMF_DYNAMIC_GROUP_ID` | No | empty | Group used in group mode when you do not pass `--group-id` |
 | `LOG_LEVEL` | No | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`, in any case; anything else stops the start with an error |
 | `LOG_FILE` | No | `jamf_wakeup.log` | Log file path, appended to on every run |
-| `API_TIMEOUT` | No | `30` | Seconds to wait for each API request |
+| `API_TIMEOUT` | No | `30` | Seconds to wait for each API request; a whole number above 0, otherwise the tool stops naming the variable |
 
 ## Authentication
 

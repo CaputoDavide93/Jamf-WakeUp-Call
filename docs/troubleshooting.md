@@ -37,13 +37,9 @@ The account authenticates but lacks a privilege. Give it read access to computer
 
 Reads retry 3 times with backoff over HTTPS. If a run still fails, wait a few minutes and run again. A failed redeploy is never retried automatically, so re-run only the computers listed as failed (put their serials in a file and use `--file`).
 
-## --dry-run still asks yes or no
-
-That is how the tool works: the prompt comes before the dry-run step in every mode. Answer `yes` to see the preview, or add `--skip-confirmation`. Nothing is sent either way.
-
 ## The computer list shows N/A and Unknown
 
-Run against the demo mock, which follows the Jamf Pro Classic API record shape (`general.id`, `general.name`), the confirmation list and the dry-run lines print `[ N/A] Unknown`, and single mode prints `Computer 101 (None)`. The code reads `id` and `name` from the top of the record, while that API nests them under `general`. The commands themselves use `general.id`, so the right computers are targeted. This is unverified against a live tenant. Check the target list by serial number or user, which do display, and open an [environment report](https://github.com/CaputoDavide93/Jamf-WakeUp-Call/issues/new?template=environment-report.yml) with what you see.
+Older versions read `id` and `name` from the top of the record, while the Jamf Pro Classic API nests them under `general`. Current code reads both places. If you still see `N/A` or `Unknown`, update to the latest `main`; if it persists, open an [environment report](https://github.com/CaputoDavide93/Jamf-WakeUp-Call/issues/new?template=environment-report.yml) with what you see. The serial number or user in the list also identifies the target.
 
 ## Nothing happens on the Mac
 

@@ -31,8 +31,8 @@ CLI_PYTHON = ROOT / ".venv" / "bin" / "python"
 # name -> (shown command, argv, stdin)
 SCENES = {
     "dry-run-group": (
-        "python3 -m src.main --group-id 42 --dry-run --skip-confirmation",
-        ["--group-id", "42", "--dry-run", "--skip-confirmation"],
+        "python3 -m src.main --group-id 42 --dry-run",
+        ["--group-id", "42", "--dry-run"],
         None,
     ),
     "wake-group": (

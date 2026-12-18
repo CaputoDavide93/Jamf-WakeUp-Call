@@ -1,6 +1,6 @@
 # Contributing
 
-This repository is superseded by [Jamf-Snipe-IT-Suite](https://github.com/CaputoDavide93/Jamf-Snipe-IT-Suite) and receives fixes only. Bug reports, small fixes and environment reports are welcome.
+This repository is the standalone, lightweight wake-up tool and is maintained for fixes. Bug reports, small fixes and environment reports are welcome.
 
 ## Report an environment
 

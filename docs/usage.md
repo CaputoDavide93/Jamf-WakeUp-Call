@@ -34,10 +34,10 @@ options:
 
 ## Dry run and confirmation
 
-`--dry-run` sends nothing. It does not skip the prompt: every mode asks `Do you want to proceed? (yes/no)` after listing the targets, before the dry-run step. Add `--skip-confirmation` to a dry run to read the list without answering.
+`--dry-run` sends nothing and asks nothing: it looks the computers up, prints the list to the terminal and exits. A real run lists the targets and asks `Do you want to proceed? (yes/no)`; add `--skip-confirmation` for unattended runs.
 
 ```bash
-python3 -m src.main --file computers.txt --dry-run --skip-confirmation
+python3 -m src.main --file computers.txt --dry-run
 ```
 
 ## The serial file
@@ -75,13 +75,12 @@ A successful run prints `Computer <id> (UUID: ...)` per computer. A failure prin
 ====================================================================================================
 WAKE-UP COMMAND SENT
 ====================================================================================================
-✓ Computer 101 (None)
+✓ Computer 101 (demo-mac-01)
   Device ID: 101
   Command UUID: 00000000-0000-0000-0000-000000000101
 ====================================================================================================
 ```
 
-The `(None)` is the computer name, which single mode currently reads from the wrong place in the record. It does not affect which computer is woken. See [troubleshooting](troubleshooting.md#the-computer-list-shows-n-a-and-unknown).
 
 </details>
 

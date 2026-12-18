@@ -1,6 +1,6 @@
 # Setup
 
-This walks from a fresh clone to a first real wake-up. The screenshots show the tool's real output against a local mock of Jamf Pro with made-up computers (see [how the screenshots are made](how-it-works.md#about-the-screenshots)).
+This walks from a fresh clone to a first real wake-up. To try the tool first with no Jamf Pro at all, run `make venv && make demo`: a dry run against a local mock with made-up computers. The screenshots show the tool's real output against a local mock of Jamf Pro with made-up computers (see [how the screenshots are made](how-it-works.md#about-the-screenshots)).
 
 ## What you need
 
@@ -46,14 +46,12 @@ Any value that still starts with an `.env.example` placeholder (`your_`, `your-`
 python3 -m src.main --group-id 42 --dry-run
 ```
 
-The tool fetches the group, then asks `Do you want to proceed? (yes/no)`. Answer `yes` to see the preview; nothing is sent in dry-run mode. Add `--skip-confirmation` to skip the question. The preview lists each computer with the user Jamf Pro has on record.
+The tool fetches the group and prints each computer with the user Jamf Pro has on record. Nothing is sent and nothing is asked in dry-run mode.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/dry-run-group-dark.png">
   <img src="assets/screenshots/dry-run-group-light.png" width="100%" alt="A terminal showing a dry run for group 42: four demo computers listed as would receive a wake-up, and no commands sent.">
 </picture>
-
-The `N/A` and `Unknown` in the list are a known display quirk, explained in [troubleshooting](troubleshooting.md#the-computer-list-shows-n-a-and-unknown). The targets themselves are right.
 
 ## 5. Wake one computer first
 
