@@ -26,6 +26,8 @@
 
 Some Macs go quiet: MDM commands queue and nothing happens. Jamf WakeUp Call is a small Python command line tool for Jamf Pro administrators. Give it a dynamic group, a serial number or a file of serials, and it asks Jamf Pro to redeploy the Jamf management framework on each of those computers.
 
+This is a self-hosted, reusable tool: nothing here is a running service. You run it from your own machine against your own Jamf Pro server, with the URL and credentials in a local `.env` (see `.env.example`).
+
 ### Why it exists
 
 A Mac that sleeps through its check-ins, or whose framework has gone stale, stops acting on policies and commands. The Jamf Pro API has a call that redeploys the framework. For forty Macs that means forty computer ID lookups and forty requests by hand, with no preview and no tally of which ones took.
