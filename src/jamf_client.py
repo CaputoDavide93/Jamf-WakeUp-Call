@@ -5,7 +5,8 @@ import logging
 import requests
 import time
 from typing import List, Dict, Optional
-from urllib.parse import urljoin
+from datetime import datetime, timezone
+from urllib.parse import quote, urljoin
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -39,6 +40,7 @@ class JamfProClient:
         self.timeout = timeout
         self._token = None
         self._token_exp = 0
+        self._minted_token = False
         
         # If api_token provided, use it directly; otherwise will obtain token via username/password
         if api_token:
@@ -69,11 +71,11 @@ class JamfProClient:
                 if response.status_code in (200, 201):
                     data = response.json()
                     token = data.get("token") or data.get("access_token")
-                    exp_seconds = data.get("expires_in", 1800)
-                    
+
                     if token:
                         self._token = token
-                        self._token_exp = now + int(exp_seconds) - 30
+                        self._token_exp = self._parse_expiry(data, now)
+                        self._minted_token = True
                         logger.debug(f"Successfully obtained token from {path}")
                         return token
             except Exception as e:
@@ -81,6 +83,44 @@ class JamfProClient:
         
         raise RuntimeError(f"Failed to obtain Jamf API token for user {self.username}. Check credentials and ensure account has API access.")
     
+    @staticmethod
+    def _parse_expiry(data: Dict, now: float) -> float:
+        """
+        Epoch seconds at which the token expires.
+
+        Jamf Pro returns {"token": ..., "expires": "2026-01-01T12:00:00.000Z"}.
+        A numeric `expires_in` is honoured if present; otherwise assume 30 minutes.
+        """
+        expires = data.get("expires")
+        if expires:
+            try:
+                stamp = datetime.fromisoformat(str(expires).replace("Z", "+00:00"))
+                if stamp.tzinfo is None:
+                    stamp = stamp.replace(tzinfo=timezone.utc)
+                return stamp.timestamp() - 30
+            except ValueError:
+                logger.debug(f"Unparseable token expiry: {expires!r}")
+        try:
+            return now + int(data.get("expires_in", 1800)) - 30
+        except (TypeError, ValueError):
+            return now + 1800 - 30
+
+    def _invalidate_token(self) -> None:
+        """Tell Jamf to drop a token this client minted (not a caller-supplied one)"""
+        if not self._minted_token or not self._token:
+            return
+        try:
+            requests.post(
+                f"{self.base_url}/api/v1/auth/invalidate-token",
+                headers={'Authorization': f'Bearer {self._token}'},
+                timeout=self.timeout,
+            )
+        except Exception as e:
+            logger.debug(f"Token invalidation failed: {e}")
+        self._token = None
+        self._token_exp = 0
+        self._minted_token = False
+
     def _create_session(self) -> requests.Session:
         """Create a requests session with proper headers and authentication"""
         session = requests.Session()
@@ -124,15 +164,25 @@ class JamfProClient:
         url = urljoin(self.base_url, endpoint.lstrip('/'))
         kwargs.setdefault('timeout', self.timeout)
         
-        # Add auth headers to any provided headers
-        headers = kwargs.get('headers', {})
-        headers.update(self._get_auth_headers())
-        kwargs['headers'] = headers
-        
         logger.debug(f"Making {method} request to {url}")
         
         try:
-            response = self.session.request(method, url, **kwargs)
+            response = None
+            for attempt in (1, 2):
+                # Add auth headers to any provided headers
+                headers = dict(kwargs.get('headers') or {})
+                headers.update(self._get_auth_headers())
+                kwargs['headers'] = headers
+                response = self.session.request(method, url, **kwargs)
+                # An expired or revoked token: mint a new one and retry once.
+                # Only for username/password auth; a static token cannot be renewed.
+                if (response.status_code == 401 and attempt == 1
+                        and self.username and self.password):
+                    logger.info("Jamf returned 401; re-authenticating once")
+                    self._token = None
+                    self._token_exp = 0
+                    continue
+                break
             response.raise_for_status()
             return response
         except requests.RequestException as e:
@@ -215,7 +265,7 @@ class JamfProClient:
             # Try JSS Resource API search endpoint
             response = self._make_request(
                 'GET',
-                f'/JSSResource/computers/serialnumber/{serial_number}'
+                f'/JSSResource/computers/serialnumber/{quote(serial_number, safe="")}'
             )
             
             data = response.json()
@@ -246,6 +296,9 @@ class JamfProClient:
         Raises:
             requests.RequestException: If the API call fails
         """
+        if computer_id is None or str(computer_id).strip() in ('', 'None'):
+            raise ValueError("Refusing to redeploy: computer ID is missing")
+        computer_id = str(computer_id).strip()
         logger.info(f"Sending redeploy command to computer ID: {computer_id}")
         
         try:
@@ -316,7 +369,8 @@ class JamfProClient:
         return results
     
     def close(self):
-        """Close the session"""
+        """Invalidate any token this client minted, then close the session"""
+        self._invalidate_token()
         self.session.close()
     
     def extract_user_info(self, computer_data: Dict) -> Dict:
